@@ -9,6 +9,7 @@ import com.cappucare.backend.model.TipoMovimiento;
 import com.cappucare.backend.repository.MovimientoRepository;
 import com.cappucare.backend.repository.ProductoRepository;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -56,6 +57,12 @@ public class MovimientoService {
                 .orElseThrow(() -> new RecursoNoEncontradoException(
                         "Producto no encontrado con ID: " + req.productoId()));
 
+        // Extraer responsable real desde el token JWT autenticado (o fallback al DTO/auth name)
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        String responsableToken = (auth != null && auth.getDetails() != null)
+                ? auth.getDetails().toString()
+                : (req.usuarioResponsable() != null && !req.usuarioResponsable().isBlank() ? req.usuarioResponsable().trim() : (auth != null ? auth.getName() : "Sistema"));
+
         Movimiento m = new Movimiento();
         m.setClienteUuid(uuid);
         m.setProductoId(producto.getId());
@@ -64,7 +71,7 @@ public class MovimientoService {
         m.setCantidad(req.cantidad());
         m.setMotivo(req.motivo().trim());
         m.setFechaHora(req.fechaHora() != null ? req.fechaHora() : System.currentTimeMillis());
-        m.setUsuarioResponsable(req.usuarioResponsable().trim());
+        m.setUsuarioResponsable(responsableToken);
         m.setSincronizado(true);
 
         // Primero el movimiento (si choca el UNIQUE del uuid, falla aquí sin tocar el stock).

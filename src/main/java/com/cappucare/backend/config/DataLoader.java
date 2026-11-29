@@ -1,28 +1,54 @@
 package com.cappucare.backend.config;
 
-import com.cappucare.backend.model.Categoria;
-import com.cappucare.backend.model.Movimiento;
-import com.cappucare.backend.model.Producto;
-import com.cappucare.backend.model.TipoMovimiento;
+import com.cappucare.backend.model.*;
 import com.cappucare.backend.repository.MovimientoRepository;
 import com.cappucare.backend.repository.ProductoRepository;
+import com.cappucare.backend.repository.UsuarioRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Configuration
 public class DataLoader {
 
+    @Value("${app.seed.admin.username:admin}")
+    private String adminUser;
+    @Value("${app.seed.admin.password:}")
+    private String adminPass;
+    @Value("${app.seed.admin.nombre:Administrador Cappucare}")
+    private String adminNombre;
+
+    @Value("${app.seed.worker1.username:}")
+    private String worker1User;
+    @Value("${app.seed.worker1.password:}")
+    private String worker1Pass;
+    @Value("${app.seed.worker1.nombre:Trabajador 1}")
+    private String worker1Nombre;
+
+    @Value("${app.seed.worker2.username:}")
+    private String worker2User;
+    @Value("${app.seed.worker2.password:}")
+    private String worker2Pass;
+    @Value("${app.seed.worker2.nombre:Trabajador 2}")
+    private String worker2Nombre;
+
     @Bean
     @Profile("!test")
     CommandLineRunner init(ProductoRepository productoRepository,
-                          MovimientoRepository movimientoRepository) {
+                          MovimientoRepository movimientoRepository,
+                          UsuarioRepository usuarioRepository,
+                          PasswordEncoder passwordEncoder) {
         return args -> {
-            // Solo siembra una base de datos VACÍA. Nunca borra ni pisa datos existentes.
+            sembrarUsuarios(usuarioRepository, passwordEncoder);
+
             if (productoRepository.count() == 0) {
                 productoRepository.saveAll(cargarInsumosBase());
                 if (movimientoRepository.count() == 0) {
@@ -31,6 +57,21 @@ public class DataLoader {
             }
         };
     }
+
+    private void sembrarUsuarios(UsuarioRepository repo, PasswordEncoder encoder) {
+        crearSiNoExiste(repo, encoder, adminUser, adminPass, adminNombre, Rol.ADMIN);
+        crearSiNoExiste(repo, encoder, worker1User, worker1Pass, worker1Nombre, Rol.TRABAJADOR);
+        crearSiNoExiste(repo, encoder, worker2User, worker2Pass, worker2Nombre, Rol.TRABAJADOR);
+    }
+
+    private void crearSiNoExiste(UsuarioRepository repo, PasswordEncoder encoder,
+                                 String username, String rawPassword, String nombre, Rol rol) {
+        if (username == null || username.isBlank() || rawPassword == null || rawPassword.isBlank()) {
+            return;
+        }
+        String cleanUser = username.trim().toLowerCase();
+        if (!repo.existsByUsernameIgnoreCase(cleanUser)) {
+            repo.save(new Usuario(cleanUser, encoder.encode(rawPassword), nombre.trim(), rol));
         }
     }
 
@@ -77,7 +118,6 @@ public class DataLoader {
     private List<Producto> cargarInsumosBase() {
         List<Producto> insumos = new ArrayList<>();
 
-        // Catálogo Oficial Cappucare (30 Insumos Oficiales)
         insumos.add(new Producto(
                 "CAP-201", "Cinturón Masajeador Menstrual Térmico",
                 "Dispositivo inalámbrico de termoterapia y masaje vibratorio para alivio del dolor.",
