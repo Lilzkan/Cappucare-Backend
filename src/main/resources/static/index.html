@@ -840,6 +840,13 @@
         return null;
       }
 
+      function generarUuidV4() {
+        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+          var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+          return v.toString(16);
+        });
+      }
+
       /* ---------- Simulador de Bots de Trabajadores ---------- */
       let botInterval = null;
       const TRABAJADORES_SIMULADOS = [
@@ -879,7 +886,6 @@
         const min = prod.stockMinimo ?? 0;
 
         // 2. Determinar tipo de movimiento inteligente (Protección contra desabastecimiento)
-        // Si el stock está bajo o crítico (disp <= min + 3), FORZAR INGRESO para reponer
         let tipo = 'INGRESO';
         if (disp > min + 5) {
           tipo = Math.random() < 0.65 ? 'SALIDA' : 'INGRESO';
@@ -917,7 +923,7 @@
           ? motivosIngreso[Math.floor(Math.random() * motivosIngreso.length)]
           : motivosSalida[Math.floor(Math.random() * motivosSalida.length)];
 
-        // 5. Enviar transacción a /api/movimientos
+        // 5. Enviar transacción a /api/movimientos con UUID v4 válido
         try {
           const token = await obtenerToken();
           const headers = { 'Content-Type': 'application/json' };
@@ -932,12 +938,15 @@
               cantidad: cantidad,
               usuarioResponsable: usuario,
               motivo: motivo + ' (Bot Simulado)',
-              clienteUuid: '00000000-0000-0000-0000-' + Math.floor(Math.random() * 100000000000)
+              clienteUuid: generarUuidV4()
             })
           });
           if (resp.ok) {
             console.log(`[Cappucare Bot] Transacción: ${usuario} -> ${tipo} ${cantidad}x ${prod.nombre}`);
             cargarDatos();
+          } else {
+            const errTxt = await resp.text();
+            console.error('[Cappucare Bot] Error response:', resp.status, errTxt);
           }
         } catch (err) {
           console.error('[Cappucare Bot] Error enviando transacción:', err);
@@ -1099,7 +1108,7 @@
               cantidad: cant,
               usuarioResponsable: usuario,
               motivo: motivo || 'Operación desde Panel Web',
-              clienteUuid: '11111111-2222-3333-4444-' + Math.floor(Math.random() * 100000000000)
+              clienteUuid: generarUuidV4()
             })
           });
           if (!resp.ok) {
