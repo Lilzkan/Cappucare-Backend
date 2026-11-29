@@ -781,6 +781,17 @@
     <div>Cappucare Backend &bull; Actualización automática cada 2 segundos</div>
   </footer>
 
+  <div id="authOverlay" style="position:fixed;inset:0;background:rgba(15,30,22,.72);display:flex;align-items:center;justify-content:center;z-index:9999;">
+    <div style="background:#fff;color:#1A2E22;padding:28px;border-radius:16px;width:min(360px,90vw);box-shadow:0 20px 60px rgba(0,0,0,.3);">
+      <h2 style="margin:0 0 6px;font-size:20px;">Panel Cappucare</h2>
+      <p style="margin:0 0 18px;color:#5A7365;font-size:13px;">Inicia sesión para ver el historial y usar el simulador.</p>
+      <input id="authUser" placeholder="Usuario" autocomplete="username" style="width:100%;padding:10px 12px;margin-bottom:10px;border:1px solid #E2E8E4;border-radius:10px;font-size:14px;" />
+      <input id="authPass" type="password" placeholder="Contraseña" autocomplete="current-password" style="width:100%;padding:10px 12px;margin-bottom:12px;border:1px solid #E2E8E4;border-radius:10px;font-size:14px;" />
+      <button id="authBtn" style="width:100%;padding:11px;border:0;border-radius:10px;background:#2C4C38;color:#fff;font-weight:700;cursor:pointer;">Ingresar</button>
+      <p id="authError" style="margin:10px 0 0;color:#D9534F;font-size:12px;min-height:16px;"></p>
+    </div>
+  </div>
+
   <script>
     /* ============================
        Cappucare — Dashboard Clínico en Tiempo Real (Platform Native JS)
@@ -795,7 +806,7 @@
       let idsVistos = new Set();
       let categoriaActual = 'TODOS';
       let textoBusqueda = '';
-      let authToken = null;
+      let authToken = sessionStorage.getItem('cap_token') || null;
 
       const els = {
         totalProductos: document.getElementById('kpiTotalProductos'),
@@ -821,24 +832,48 @@
         ultimaSync: document.getElementById('ultimaSync'),
       };
 
+      function mostrarLogin(mensaje){
+        const overlay = document.getElementById('authOverlay');
+        const error = document.getElementById('authError');
+        if (overlay) overlay.style.display = 'flex';
+        if (error) error.textContent = mensaje || '';
+      }
+
+      function ocultarLogin(){
+        const overlay = document.getElementById('authOverlay');
+        if (overlay) overlay.style.display = 'none';
+      }
+
+      async function iniciarSesionPanel(user, pass){
+        const resp = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: user, password: pass })
+        });
+        if (!resp.ok) throw new Error('Credenciales inválidas');
+        const data = await resp.json();
+        authToken = data.token;
+        sessionStorage.setItem('cap_token', authToken);
+        ocultarLogin();
+        return authToken;
+      }
+
       async function obtenerToken(){
         if (authToken) return authToken;
-        try {
-          const resp = await fetch('/api/auth/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ username: 'admin', password: 'admin123' })
-          });
-          if (resp.ok) {
-            const data = await resp.json();
-            authToken = data.token;
-            return authToken;
-          }
-        } catch (e) {
-          console.error('[Cappucare Auth] Error:', e);
-        }
+        mostrarLogin();
         return null;
       }
+
+      document.getElementById('authBtn').addEventListener('click', async function(){
+        const user = document.getElementById('authUser').value.trim();
+        const pass = document.getElementById('authPass').value;
+        try {
+          await iniciarSesionPanel(user, pass);
+          cargarDatos();
+        } catch (e) {
+          mostrarLogin('Usuario o contraseña incorrectos.');
+        }
+      });
 
       function generarUuidV4() {
         return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
@@ -926,8 +961,8 @@
         // 5. Enviar transacción a /api/movimientos con UUID v4 válido
         try {
           const token = await obtenerToken();
-          const headers = { 'Content-Type': 'application/json' };
-          if (token) headers['Authorization'] = 'Bearer ' + token;
+          if (!token) return;
+          const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
 
           const resp = await fetch(API_MOVIMIENTOS, {
             method: 'POST',
@@ -1096,8 +1131,8 @@
 
         try {
           const token = await obtenerToken();
-          const headers = { 'Content-Type': 'application/json' };
-          if (token) headers['Authorization'] = 'Bearer ' + token;
+          if (!token) return;
+          const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
 
           const resp = await fetch(API_MOVIMIENTOS, {
             method: 'POST',
@@ -1343,10 +1378,19 @@
       /* ---------- Polling de Datos ---------- */
       async function cargarDatos(){
         try {
+          const token = await obtenerToken();
+          if (!token) return;
+          const headers = { 'Authorization': 'Bearer ' + token };
           const [respP, respM] = await Promise.all([
-            fetch(API_PRODUCTOS, {cache:'no-store'}),
-            fetch(API_MOVIMIENTOS, {cache:'no-store'})
+            fetch(API_PRODUCTOS, {cache:'no-store', headers}),
+            fetch(API_MOVIMIENTOS, {cache:'no-store', headers})
           ]);
+          if (respP.status === 401 || respM.status === 401) {
+            authToken = null;
+            sessionStorage.removeItem('cap_token');
+            mostrarLogin('Sesión expirada. Vuelve a iniciar sesión.');
+            return;
+          }
           if (!respP.ok || !respM.ok) throw new Error('Error al conectar con la API');
           productos = await respP.json();
           movimientos = await respM.json();
@@ -1359,8 +1403,13 @@
         }
       }
 
-      // Inicialización y bucle automático cada 2 segundos
-      cargarDatos();
+      // Inicialización: sin token se muestra el login; con token se consulta la API.
+      if (authToken) {
+        ocultarLogin();
+        cargarDatos();
+      } else {
+        mostrarLogin();
+      }
       setInterval(cargarDatos, POLL_MS);
 
     })();

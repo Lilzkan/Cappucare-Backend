@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,7 +24,13 @@ public class MovimientoController {
 
     @GetMapping
     public ResponseEntity<List<Movimiento>> listarTodos() {
-        return ResponseEntity.ok(movimientoService.listarTodos());
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        boolean esAdmin = auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+        String nombre = (auth != null && auth.getDetails() != null)
+                ? auth.getDetails().toString()
+                : (auth != null ? auth.getName() : "");
+        return ResponseEntity.ok(movimientoService.listarVisibles(esAdmin, nombre));
     }
 
     @PostMapping

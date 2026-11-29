@@ -48,14 +48,15 @@ public class SecurityConfig {
                         res, HttpStatus.FORBIDDEN, "No tienes permisos para esta operación", req.getRequestURI()))
             )
             .authorizeHttpRequests(auth -> auth
-                // Vistas estáticas de la web y login público
+                // Vistas estáticas de la web, login y manejo de errores público
                 .requestMatchers("/", "/index.html", "/*.html", "/*.css", "/*.js", "/static/**").permitAll()
+                .requestMatchers("/error").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
-                // Lectura pública de productos y movimientos (GET sin token)
+                // Catálogo público de solo lectura (lo usa el panel y la app antes de login)
                 .requestMatchers(HttpMethod.GET, "/api/productos", "/api/productos/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/movimientos", "/api/movimientos/**").permitAll()
+                // El historial de movimientos es sensible: requiere token.
                 // Gestión de usuarios: solo ADMIN
-                .requestMatchers("/api/usuarios/**").hasRole("ADMIN")
+                .requestMatchers("/api/usuarios", "/api/usuarios/**").hasRole("ADMIN")
                 // CRUD de escritura de productos: solo ADMIN
                 .requestMatchers(HttpMethod.POST, "/api/productos/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/api/productos/**").hasRole("ADMIN")

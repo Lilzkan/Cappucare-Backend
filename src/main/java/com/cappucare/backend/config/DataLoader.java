@@ -4,6 +4,8 @@ import com.cappucare.backend.model.*;
 import com.cappucare.backend.repository.MovimientoRepository;
 import com.cappucare.backend.repository.ProductoRepository;
 import com.cappucare.backend.repository.UsuarioRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
@@ -11,13 +13,16 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Configuration
 public class DataLoader {
+
+    private static final Logger log = LoggerFactory.getLogger(DataLoader.class);
+    private static final String ALFABETO_PASSWORD =
+            "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
 
     @Value("${app.seed.admin.username:admin}")
     private String adminUser;
@@ -49,30 +54,73 @@ public class DataLoader {
         return args -> {
             sembrarUsuarios(usuarioRepository, passwordEncoder);
 
-            if (productoRepository.count() == 0) {
-                productoRepository.saveAll(cargarInsumosBase());
-                if (movimientoRepository.count() == 0) {
-                    movimientoRepository.saveAll(cargarMovimientosBase());
+            // Siembra idempotente: agrega los insumos oficiales que falten sin
+            // sobrescribir stock ni ediciones existentes.
+            int agregados = 0;
+            for (Producto producto : cargarInsumosBase()) {
+                if (!productoRepository.existsById(producto.getId())) {
+                    productoRepository.save(producto);
+                    agregados++;
                 }
+            }
+            if (agregados > 0) {
+                log.info("DataLoader: se agregaron {} insumos base faltantes", agregados);
+            }
+            if (movimientoRepository.count() == 0) {
+                movimientoRepository.saveAll(cargarMovimientosBase());
             }
         };
     }
 
     private void sembrarUsuarios(UsuarioRepository repo, PasswordEncoder encoder) {
-        crearSiNoExiste(repo, encoder, adminUser, adminPass, adminNombre, Rol.ADMIN);
-        crearSiNoExiste(repo, encoder, worker1User, worker1Pass, worker1Nombre, Rol.TRABAJADOR);
-        crearSiNoExiste(repo, encoder, worker2User, worker2Pass, worker2Nombre, Rol.TRABAJADOR);
+        crearOActualizar(repo, encoder, adminUser, adminPass, adminNombre, Rol.ADMIN);
+        crearOActualizar(repo, encoder, worker1User, worker1Pass, worker1Nombre, Rol.TRABAJADOR);
+        crearOActualizar(repo, encoder, worker2User, worker2Pass, worker2Nombre, Rol.TRABAJADOR);
     }
 
-    private void crearSiNoExiste(UsuarioRepository repo, PasswordEncoder encoder,
-                                 String username, String rawPassword, String nombre, Rol rol) {
-        if (username == null || username.isBlank() || rawPassword == null || rawPassword.isBlank()) {
+    private void crearOActualizar(UsuarioRepository repo, PasswordEncoder encoder,
+                                  String username, String rawPassword, String nombre, Rol rol) {
+        if (username == null || username.isBlank()) {
             return;
         }
         String cleanUser = username.trim().toLowerCase();
-        if (!repo.existsByUsernameIgnoreCase(cleanUser)) {
-            repo.save(new Usuario(cleanUser, encoder.encode(rawPassword), nombre.trim(), rol));
+        String cleanNombre = nombre != null && !nombre.isBlank() ? nombre.trim() : cleanUser;
+
+        var existente = repo.findByUsernameIgnoreCase(cleanUser);
+        if (existente.isEmpty()) {
+            String password = rawPassword;
+            if (password == null || password.isBlank()) {
+                if (rol != Rol.ADMIN) {
+                    return;
+                }
+                password = generarPasswordAleatoria();
+                log.warn("APP_ADMIN_PASS no está configurado. Se creó el admin '{}' con la "
+                        + "contraseña temporal: {}  -> Cámbiala configurando APP_ADMIN_PASS.",
+                        cleanUser, password);
+            }
+            repo.save(new Usuario(cleanUser, encoder.encode(password), cleanNombre, rol));
+            return;
         }
+
+        // Si se configuró una contraseña explícita y no coincide, se actualiza.
+        // Así APP_ADMIN_PASS permite rotar la clave de un admin ya existente.
+        if (rawPassword != null && !rawPassword.isBlank()
+                && !encoder.matches(rawPassword, existente.get().getPasswordHash())) {
+            Usuario u = existente.get();
+            u.setPasswordHash(encoder.encode(rawPassword));
+            u.setNombreCompleto(cleanNombre);
+            repo.save(u);
+            log.info("DataLoader: contraseña actualizada para el usuario '{}'", cleanUser);
+        }
+    }
+
+    private String generarPasswordAleatoria() {
+        SecureRandom random = new SecureRandom();
+        StringBuilder sb = new StringBuilder(20);
+        for (int i = 0; i < 20; i++) {
+            sb.append(ALFABETO_PASSWORD.charAt(random.nextInt(ALFABETO_PASSWORD.length())));
+        }
+        return sb.toString();
     }
 
     private List<Movimiento> cargarMovimientosBase() {

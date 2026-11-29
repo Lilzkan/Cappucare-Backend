@@ -30,6 +30,11 @@ public class GlobalExceptionHandler {
         return responder(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
     }
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ErrorResponse> argumentoInvalido(IllegalArgumentException ex, WebRequest request) {
+        return responder(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
+    }
+
     @ExceptionHandler(RecursoNoEncontradoException.class)
     public ResponseEntity<ErrorResponse> noEncontrado(RecursoNoEncontradoException ex, WebRequest request) {
         return responder(HttpStatus.NOT_FOUND, ex.getMessage(), request);

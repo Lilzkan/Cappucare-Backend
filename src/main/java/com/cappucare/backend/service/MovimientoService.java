@@ -36,6 +36,21 @@ public class MovimientoService {
         return movimientoRepository.findAll(Sort.by(Sort.Direction.DESC, "fechaHora"));
     }
 
+    /**
+     * Un ADMIN ve el historial global; un TRABAJADOR solo sus propios movimientos.
+     * Evita que un usuario con rol limitado lea la actividad de los demás.
+     */
+    @Transactional(readOnly = true)
+    public List<Movimiento> listarVisibles(boolean esAdmin, String usuarioResponsable) {
+        if (esAdmin) {
+            return listarTodos();
+        }
+        if (usuarioResponsable == null || usuarioResponsable.isBlank()) {
+            return List.of();
+        }
+        return movimientoRepository.findByUsuarioResponsableOrderByFechaHoraDesc(usuarioResponsable.trim());
+    }
+
     @Transactional(readOnly = true)
     public Optional<Movimiento> buscarPorClienteUuid(String clienteUuid) {
         String uuid = normalizar(clienteUuid);
@@ -57,11 +72,22 @@ public class MovimientoService {
                 .orElseThrow(() -> new RecursoNoEncontradoException(
                         "Producto no encontrado con ID: " + req.productoId()));
 
-        // Extraer responsable real desde el token JWT autenticado (o fallback al DTO/auth name)
+        // El responsable sale del JWT; un ADMIN puede indicar explícitamente el
+        // nombre del operario (lo usa el simulador del panel). Un TRABAJADOR
+        // nunca puede suplantar a otro usuario.
         var auth = SecurityContextHolder.getContext().getAuthentication();
-        String responsableToken = (auth != null && auth.getDetails() != null)
+        boolean esAdmin = auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+        String responsable = (auth != null && auth.getDetails() != null)
                 ? auth.getDetails().toString()
-                : (req.usuarioResponsable() != null && !req.usuarioResponsable().isBlank() ? req.usuarioResponsable().trim() : (auth != null ? auth.getName() : "Sistema"));
+                : (auth != null ? auth.getName() : "Sistema");
+        String solicitado = req.usuarioResponsable();
+        if (esAdmin && solicitado != null && !solicitado.isBlank()) {
+            String candidato = solicitado.trim();
+            if (candidato.matches("^[\\p{L}0-9 ._'-]{1,120}$")) {
+                responsable = candidato;
+            }
+        }
 
         Movimiento m = new Movimiento();
         m.setClienteUuid(uuid);
@@ -69,9 +95,9 @@ public class MovimientoService {
         m.setProductoNombre(producto.getNombre());
         m.setTipo(req.tipo());
         m.setCantidad(req.cantidad());
-        m.setMotivo(req.motivo().trim());
+        m.setMotivo(req.motivo() == null ? "" : req.motivo().trim());
         m.setFechaHora(req.fechaHora() != null ? req.fechaHora() : System.currentTimeMillis());
-        m.setUsuarioResponsable(responsableToken);
+        m.setUsuarioResponsable(responsable);
         m.setSincronizado(true);
 
         // Primero el movimiento (si choca el UNIQUE del uuid, falla aquí sin tocar el stock).
