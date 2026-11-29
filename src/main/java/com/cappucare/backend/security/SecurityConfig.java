@@ -48,7 +48,8 @@ public class SecurityConfig {
                         res, HttpStatus.FORBIDDEN, "No tienes permisos para esta operación", req.getRequestURI()))
             )
             .authorizeHttpRequests(auth -> auth
-                // Login público
+                // Vistas estáticas de la web y login público
+                .requestMatchers("/", "/index.html", "/*.html", "/*.css", "/*.js", "/static/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                 // Gestión de usuarios: solo ADMIN
                 .requestMatchers("/api/usuarios/**").hasRole("ADMIN")
