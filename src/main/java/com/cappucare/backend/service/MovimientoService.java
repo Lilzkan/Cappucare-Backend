@@ -1,5 +1,6 @@
 package com.cappucare.backend.service;
 
+import com.cappucare.backend.dto.MovimientoRequest;
 import com.cappucare.backend.exception.RecursoNoEncontradoException;
 import com.cappucare.backend.exception.StockInsuficienteException;
 import com.cappucare.backend.model.Movimiento;
@@ -7,15 +8,18 @@ import com.cappucare.backend.model.Producto;
 import com.cappucare.backend.model.TipoMovimiento;
 import com.cappucare.backend.repository.MovimientoRepository;
 import com.cappucare.backend.repository.ProductoRepository;
-import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
-@Transactional
 public class MovimientoService {
+
+    /** duplicado = true si ya existía un movimiento con el mismo clienteUuid (no se tocó el stock). */
+    public record Resultado(Movimiento movimiento, boolean duplicado) {}
 
     private final MovimientoRepository movimientoRepository;
     private final ProductoRepository productoRepository;
@@ -26,44 +30,58 @@ public class MovimientoService {
         this.productoRepository = productoRepository;
     }
 
+    @Transactional(readOnly = true)
     public List<Movimiento> listarTodos() {
         return movimientoRepository.findAll(Sort.by(Sort.Direction.DESC, "fechaHora"));
     }
 
+    @Transactional(readOnly = true)
+    public Optional<Movimiento> buscarPorClienteUuid(String clienteUuid) {
+        String uuid = normalizar(clienteUuid);
+        return uuid == null ? Optional.empty() : movimientoRepository.findByClienteUuid(uuid);
+    }
+
     @Transactional
-    public Movimiento registrarMovimiento(Movimiento movimiento) {
-        if (movimiento == null) {
-            throw new IllegalArgumentException("El movimiento no puede ser nulo");
+    public Resultado registrar(MovimientoRequest req) {
+        String uuid = normalizar(req.clienteUuid());
+
+        if (uuid != null) {
+            Optional<Movimiento> existente = movimientoRepository.findByClienteUuid(uuid);
+            if (existente.isPresent()) {
+                return new Resultado(existente.get(), true);
+            }
         }
 
-        Producto producto = productoRepository.findById(movimiento.getProductoId())
+        Producto producto = productoRepository.findById(req.productoId())
                 .orElseThrow(() -> new RecursoNoEncontradoException(
-                        "Producto no encontrado con ID: " + movimiento.getProductoId()));
+                        "Producto no encontrado con ID: " + req.productoId()));
 
-        // Lógica atómica de actualización de stock
-        if (movimiento.getTipo() == TipoMovimiento.INGRESO) {
-            producto.setCantidadDisponible(producto.getCantidadDisponible() + movimiento.getCantidad());
-        } else if (movimiento.getTipo() == TipoMovimiento.SALIDA) {
-            if (producto.getCantidadDisponible() == null
-                    || producto.getCantidadDisponible() < movimiento.getCantidad()) {
+        Movimiento m = new Movimiento();
+        m.setClienteUuid(uuid);
+        m.setProductoId(producto.getId());
+        m.setProductoNombre(producto.getNombre());
+        m.setTipo(req.tipo());
+        m.setCantidad(req.cantidad());
+        m.setMotivo(req.motivo().trim());
+        m.setFechaHora(req.fechaHora() != null ? req.fechaHora() : System.currentTimeMillis());
+        m.setUsuarioResponsable(req.usuarioResponsable().trim());
+        m.setSincronizado(true);
+
+        // Primero el movimiento (si choca el UNIQUE del uuid, falla aquí sin tocar el stock).
+        Movimiento guardado = movimientoRepository.save(m);
+
+        int delta = req.tipo() == TipoMovimiento.INGRESO ? req.cantidad() : -req.cantidad();
+        if (productoRepository.ajustarStock(producto.getId(), delta) == 0) {
+            // La excepción revierte toda la transacción, incluido el movimiento recién insertado.
+            if (req.tipo() == TipoMovimiento.SALIDA) {
                 throw new StockInsuficienteException("Stock insuficiente para realizar la salida");
             }
-            producto.setCantidadDisponible(producto.getCantidadDisponible() - movimiento.getCantidad());
+            throw new RecursoNoEncontradoException("Producto no encontrado con ID: " + producto.getId());
         }
+        return new Resultado(guardado, false);
+    }
 
-        // Incremento de versión (optimistic locking)
-        producto.setVersion(producto.getVersion() != null ? producto.getVersion() + 1 : 1L);
-        productoRepository.save(producto);
-
-        // Completar campos del movimiento antes de persistir
-        movimiento.setProductoNombre(producto.getNombre());
-        if (movimiento.getFechaHora() == null) {
-            movimiento.setFechaHora(System.currentTimeMillis());
-        }
-        if (movimiento.getSincronizado() == null) {
-            movimiento.setSincronizado(true);
-        }
-
-        return movimientoRepository.save(movimiento);
+    private static String normalizar(String uuid) {
+        return (uuid == null || uuid.isBlank()) ? null : uuid.trim().toLowerCase();
     }
 }

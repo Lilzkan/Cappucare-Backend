@@ -43,6 +43,9 @@ public class Movimiento {
     @Column(name = "sincronizado", nullable = false)
     private Boolean sincronizado = true;
 
+    @Column(name = "cliente_uuid", length = 36, unique = true)
+    private String clienteUuid;
+
     public Movimiento() {
     }
 
@@ -130,5 +133,13 @@ public class Movimiento {
 
     public void setSincronizado(Boolean sincronizado) {
         this.sincronizado = sincronizado;
+    }
+
+    public String getClienteUuid() {
+        return clienteUuid;
+    }
+
+    public void setClienteUuid(String clienteUuid) {
+        this.clienteUuid = clienteUuid;
     }
 }

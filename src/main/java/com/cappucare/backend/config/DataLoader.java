@@ -13,8 +13,6 @@ import org.springframework.context.annotation.Profile;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Configuration
 public class DataLoader {
@@ -24,30 +22,15 @@ public class DataLoader {
     CommandLineRunner init(ProductoRepository productoRepository,
                           MovimientoRepository movimientoRepository) {
         return args -> {
-            sincronizarCatalogoOficial(productoRepository);
-            if (movimientoRepository.count() == 0) {
-                movimientoRepository.saveAll(cargarMovimientosBase());
+            // Solo siembra una base de datos VACÍA. Nunca borra ni pisa datos existentes.
+            if (productoRepository.count() == 0) {
+                productoRepository.saveAll(cargarInsumosBase());
+                if (movimientoRepository.count() == 0) {
+                    movimientoRepository.saveAll(cargarMovimientosBase());
+                }
             }
         };
     }
-
-    private void sincronizarCatalogoOficial(ProductoRepository productoRepository) {
-        List<Producto> oficiales = cargarInsumosBase();
-        Set<String> idsOficiales = oficiales.stream().map(Producto::getId).collect(Collectors.toSet());
-
-        // 1. Eliminar cualquier producto que NO pertenezca al catálogo oficial de Cappucare
-        List<Producto> existentes = productoRepository.findAll();
-        for (Producto p : existentes) {
-            if (!idsOficiales.contains(p.getId())) {
-                productoRepository.delete(p);
-            }
-        }
-
-        // 2. Guardar productos oficiales sin duplicar
-        for (Producto p : oficiales) {
-            if (!productoRepository.existsById(p.getId())) {
-                productoRepository.save(p);
-            }
         }
     }
 
