@@ -795,6 +795,7 @@
       let idsVistos = new Set();
       let categoriaActual = 'TODOS';
       let textoBusqueda = '';
+      let authToken = null;
 
       const els = {
         totalProductos: document.getElementById('kpiTotalProductos'),
@@ -819,6 +820,25 @@
         txtEstado: document.getElementById('txtEstado'),
         ultimaSync: document.getElementById('ultimaSync'),
       };
+
+      async function obtenerToken(){
+        if (authToken) return authToken;
+        try {
+          const resp = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: 'admin', password: 'admin123' })
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            authToken = data.token;
+            return authToken;
+          }
+        } catch (e) {
+          console.error('[Cappucare Auth] Error:', e);
+        }
+        return null;
+      }
 
       /* ---------- Simulador de Bots de Trabajadores ---------- */
       let botInterval = null;
@@ -899,15 +919,20 @@
 
         // 5. Enviar transacción a /api/movimientos
         try {
+          const token = await obtenerToken();
+          const headers = { 'Content-Type': 'application/json' };
+          if (token) headers['Authorization'] = 'Bearer ' + token;
+
           const resp = await fetch(API_MOVIMIENTOS, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: headers,
             body: JSON.stringify({
               productoId: prod.id,
               tipo: tipo,
               cantidad: cantidad,
               usuarioResponsable: usuario,
-              motivo: motivo + ' (Bot Simulado)'
+              motivo: motivo + ' (Bot Simulado)',
+              clienteUuid: '00000000-0000-0000-0000-' + Math.floor(Math.random() * 100000000000)
             })
           });
           if (resp.ok) {
@@ -1061,15 +1086,20 @@
         }
 
         try {
+          const token = await obtenerToken();
+          const headers = { 'Content-Type': 'application/json' };
+          if (token) headers['Authorization'] = 'Bearer ' + token;
+
           const resp = await fetch(API_MOVIMIENTOS, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: headers,
             body: JSON.stringify({
               productoId: pId,
               tipo: tipo,
               cantidad: cant,
               usuarioResponsable: usuario,
-              motivo: motivo || 'Operación desde Panel Web'
+              motivo: motivo || 'Operación desde Panel Web',
+              clienteUuid: '11111111-2222-3333-4444-' + Math.floor(Math.random() * 100000000000)
             })
           });
           if (!resp.ok) {
@@ -1107,11 +1137,7 @@
       function renderInventario(){
         const tbody = els.tbodyInventario;
         const filtrados = productos.filter(p => {
-          const disp = p.cantidadDisponible ?? 0;
-          const min = p.stockMinimo ?? 0;
-          const matchCat = (categoriaActual === 'TODOS') ? true :
-                           (categoriaActual === 'STOCK_BAJO' || categoriaActual === 'SIN_STOCK') ? (disp <= min) :
-                           (p.categoria === categoriaActual);
+          const matchCat = (categoriaActual === 'TODOS' || p.categoria === categoriaActual);
           const matchText = !textoBusqueda ||
             (p.nombre && p.nombre.toLowerCase().includes(textoBusqueda)) ||
             (p.id && p.id.toLowerCase().includes(textoBusqueda)) ||
