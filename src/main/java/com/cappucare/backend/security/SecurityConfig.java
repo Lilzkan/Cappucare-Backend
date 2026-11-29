@@ -51,15 +51,17 @@ public class SecurityConfig {
                 // Vistas estáticas de la web y login público
                 .requestMatchers("/", "/index.html", "/*.html", "/*.css", "/*.js", "/static/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                // Lectura pública de productos y movimientos (GET sin token)
+                .requestMatchers(HttpMethod.GET, "/api/productos", "/api/productos/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/movimientos", "/api/movimientos/**").permitAll()
                 // Gestión de usuarios: solo ADMIN
                 .requestMatchers("/api/usuarios/**").hasRole("ADMIN")
                 // CRUD de escritura de productos: solo ADMIN
                 .requestMatchers(HttpMethod.POST, "/api/productos/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/api/productos/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/productos/**").hasRole("ADMIN")
-                // Lectura de productos y gestión de movimientos: ADMIN y TRABAJADOR
-                .requestMatchers(HttpMethod.GET, "/api/productos/**").hasAnyRole("ADMIN", "TRABAJADOR")
-                .requestMatchers("/api/movimientos/**").hasAnyRole("ADMIN", "TRABAJADOR")
+                // Escritura de movimientos: ADMIN y TRABAJADOR
+                .requestMatchers(HttpMethod.POST, "/api/movimientos/**").hasAnyRole("ADMIN", "TRABAJADOR")
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
