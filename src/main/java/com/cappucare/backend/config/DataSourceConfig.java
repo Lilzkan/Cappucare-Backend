@@ -1,9 +1,9 @@
 package com.cappucare.backend.config;
 
+import com.zaxxer.hikari.HikariDataSource;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 import javax.sql.DataSource;
 import java.net.URI;
@@ -59,10 +59,16 @@ public class DataSourceConfig {
             if (password == null) password = "";
         }
 
-        DriverManagerDataSource dataSource = new DriverManagerDataSource();
-        dataSource.setUrl(jdbcUrl);
+        // HikariCP (incluido por spring-boot-starter-jdbc) en lugar de abrir
+        // una conexión nueva por petición con DriverManagerDataSource.
+        HikariDataSource dataSource = new HikariDataSource();
+        dataSource.setJdbcUrl(jdbcUrl);
         dataSource.setUsername(username);
         dataSource.setPassword(password);
+        dataSource.setPoolName("cappucare-pool");
+        dataSource.setMaximumPoolSize(10);
+        dataSource.setMinimumIdle(1);
+        dataSource.setConnectionTimeout(30_000L);
         return dataSource;
     }
 }

@@ -54,20 +54,18 @@ public class DataLoader {
         return args -> {
             sembrarUsuarios(usuarioRepository, passwordEncoder);
 
-            // Siembra idempotente: agrega los insumos oficiales que falten sin
-            // sobrescribir stock ni ediciones existentes.
-            int agregados = 0;
-            for (Producto producto : cargarInsumosBase()) {
-                if (!productoRepository.existsById(producto.getId())) {
-                    productoRepository.save(producto);
-                    agregados++;
+            // Solo se siembra el catálogo base en una base vacía. Así un
+            // producto eliminado a propósito no "resucita" en cada arranque.
+            if (productoRepository.count() == 0) {
+                List<Producto> base = cargarInsumosBase();
+                productoRepository.saveAll(base);
+                log.info("DataLoader: se sembraron {} insumos base", base.size());
+
+                // Los movimientos de ejemplo solo acompañan a un catálogo recién
+                // sembrado; así no se inyectan datos de demo en bases reales.
+                if (movimientoRepository.count() == 0) {
+                    movimientoRepository.saveAll(cargarMovimientosBase());
                 }
-            }
-            if (agregados > 0) {
-                log.info("DataLoader: se agregaron {} insumos base faltantes", agregados);
-            }
-            if (movimientoRepository.count() == 0) {
-                movimientoRepository.saveAll(cargarMovimientosBase());
             }
         };
     }
