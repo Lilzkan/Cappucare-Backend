@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cappucare • Inventario Clínico</title>
-<!-- Fuente: quita estas 3 líneas para funcionar 100% sin terceros (cae a la fuente del sistema). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
@@ -22,7 +21,6 @@ button,input,select{font:inherit;color:inherit}
 .meta{font-size:.75rem;line-height:1.4;color:var(--fg2)}
 .ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
-/* Transiciones lentas y suaves para el cambio de modo y colores */
 body, .card, .panel, input, select, table, th, td, header, .menu, .pill, .chip, .btn, #mov, .bar {
   transition: background-color 400ms cubic-bezier(0.4, 0, 0.2, 1),
               color 400ms cubic-bezier(0.4, 0, 0.2, 1),
@@ -30,7 +28,6 @@ body, .card, .panel, input, select, table, th, td, header, .menu, .pill, .chip, 
               box-shadow 400ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Modo Oscuro */
 body.dark {
   --l0: #0B1120;
   --l1: #1E293B;
@@ -52,7 +49,6 @@ body.dark tbody tr:hover td { background: #22304A; }
 body.dark input, body.dark select { background: #162235; color: #F8FAFC; }
 body.dark #mov { background: var(--l1); color: var(--fg); }
 
-/* Botón deslizante con rebote (bounce) */
 .theme-switch {
   position: relative;
   display: inline-flex;
@@ -101,7 +97,6 @@ input:checked + .slider::before {
   transform: translateX(24px);
 }
 
-/* Botones */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--bd2);border-radius:8px;background:var(--l1);font-size:.875rem;font-weight:500;line-height:1.5;cursor:pointer}
 .btn:hover{border-color:var(--fg2)}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -113,21 +108,18 @@ input:checked + .slider::before {
 .tip::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);right:0;white-space:nowrap;background:var(--fg);color:#fff;font-size:.75rem;line-height:1.4;padding:4px 8px;border-radius:4px;opacity:0;pointer-events:none;transition:opacity 150ms ease-out;z-index:100}
 .tip:hover::after,.tip:focus-visible::after{opacity:1}
 .tip[aria-expanded=true]::after{opacity:0!important}
-/* Campos */
 .field{display:grid;gap:4px;border:0;padding:0;min-width:0}
 label,legend{font-size:.875rem;font-weight:500;padding:0}
 input,select{min-height:44px;width:100%;padding:0 12px;border:1px solid var(--bd2);border-radius:8px;background:var(--l1)}
 input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--bad)}
 .err{font-size:.75rem;line-height:1.4;color:var(--bad)}
 .alert{padding:12px;border:1px solid var(--bad);border-radius:8px;font-size:.875rem;color:var(--bad)}
-/* Login */
 .auth{min-height:100dvh;display:grid;place-items:center;padding:24px}
 .card,.panel{background:var(--l1);border:1px solid var(--bd);border-radius:8px;box-shadow:var(--sh1)}
 .login{width:min(400px,100%);padding:32px;display:grid;gap:16px}
 .login .brand{display:flex;align-items:center;gap:12px;color:var(--acc)}
 .login .brand .ic{width:24px;height:24px}
 .login h1{font-size:1.25rem;color:var(--fg)}
-/* Header */
 .top{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:12px 24px;background:var(--l1);border-bottom:1px solid var(--bd)}
 .top .brand{display:flex;align-items:center;gap:12px;min-width:0;color:var(--acc)}
 .top .brand .ic{width:24px;height:24px}
@@ -142,7 +134,6 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--bad)}
 .menu .btn:hover{background:var(--l0)}
 .m-info{padding:8px 12px;border-bottom:1px solid var(--bd);margin-bottom:4px}
 .m-n{font-size:.875rem;font-weight:500}
-/* Página */
 .page{width:100%;max-width:var(--vp-wide);margin-inline:auto;padding:24px;display:grid;gap:24px}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .kpi{padding:16px;display:grid;gap:4px;align-content:start}
@@ -187,7 +178,6 @@ tbody tr:hover td{background:var(--l0)}
 .mv-m .meta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mv-q{font-weight:600}
 .more{padding:12px 16px;border-top:1px solid var(--bd)}
-/* Slide-over */
 #mov{border:0;padding:0;margin:0 0 0 auto;inset:0 0 0 auto;height:100dvh;max-height:none;width:min(440px,100vw);max-width:100vw;background:var(--l1);color:var(--fg);border-left:1px solid var(--bd2);box-shadow:var(--sh3)}
 #mov[open]{display:flex;animation:slide 200ms ease-out}
 #mov::backdrop{background:rgba(23,32,42,.5)}
@@ -236,7 +226,6 @@ tbody tr:hover td{background:var(--l0)}
 </svg>
 <div id="srStatus" class="sr" role="status" aria-live="polite"></div>
 
-<!-- Login (Pattern 3 · Form auth). El panel permanece oculto hasta tener un JWT válido. -->
 <section id="auth" class="auth">
   <div class="card login">
     <div class="brand"><svg class="ic" aria-hidden="true"><use href="#i-heart-pulse"/></svg><span class="meta">Cappucare</span></div>
@@ -251,7 +240,6 @@ tbody tr:hover td{background:var(--l0)}
   </div>
 </section>
 
-<!-- Panel (Pattern 9 · Analytics, subtipo Operational; alcance fijo "Hoy") -->
 <div id="app" hidden>
 <header class="top">
   <div class="brand"><svg class="ic" aria-hidden="true"><use href="#i-heart-pulse"/></svg><h1>Cappucare • Inventario Clínico</h1></div>
@@ -323,7 +311,6 @@ tbody tr:hover td{background:var(--l0)}
 </main>
 </div>
 
-<!-- Registro de movimiento (Surface: slide-over, <10 s) -->
 <dialog id="mov" aria-labelledby="movT">
   <form id="movF" novalidate>
     <div class="d-head"><h2 id="movT">Registrar movimiento</h2>
@@ -351,15 +338,15 @@ tbody tr:hover td{background:var(--l0)}
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const API={login:'/api/auth/login',prod:'/api/productos',mov:'/api/movimientos',usr:'/api/usuarios'};
-const POLL=2000,KEY='cap_token',DRAFT='cap_draft',LAST='cap_last';
+const POLL=2000,KEY='cap_token',USER_KEY='cap_user',DRAFT='cap_draft',LAST='cap_last';
 const BOTS=['Juan Pérez','Paz Morales','Carlos López','María González','Diego Silva','Elena Rojas','Ana Martínez'];
-let token=sessionStorage.getItem(KEY),claims=null,productos=[],movs=[],cat='TODOS',lowOnly=false,q='',inflight=false,shown=false,online=null,botT=null,trigger=null,cuid=null,lastErr=null,sending=false,first=true,tipo='SALIDA',touched={};
+let token=localStorage.getItem(KEY),claims=null,productos=[],movs=[],cat='TODOS',lowOnly=false,q='',inflight=false,shown=false,online=null,botT=null,trigger=null,cuid=null,lastErr=null,sending=false,first=true,tipo='SALIDA',touched={};
 const seen=new Set();
 const esc=t=>t==null?'':String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>(n??0).toLocaleString('es-CL');
 const ic=(n,c)=>`<svg class="ic ${c||''}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const uuid4=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c=='x'?r:(r&3|8)).toString(16)});
-const rd=k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch(_){return null}};
+const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(_){return null}};
 function jwt(t){try{const p=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(p),c=>c.charCodeAt(0))))}catch(_){}}
 const validJwt=t=>{const c=t&&jwt(t);return !!c&&(!c.exp||c.exp*1000>Date.now())};
 const isAdmin=()=>!!claims&&claims.rol==='ADMIN';
@@ -376,7 +363,6 @@ function put(el,h){if(el._h===h)return;const f=document.activeElement,k=f&&el.co
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;$('#toasts').appendChild(e);setTimeout(()=>e.remove(),4000)}
 const speak=t=>{$('#srStatus').textContent=t};
 
-/* ---------- Modo Oscuro / Claro con persistencia y animación ---------- */
 const themeToggle = $('#themeToggle');
 if (themeToggle) {
   const savedTheme = localStorage.getItem('cap_theme');
@@ -393,12 +379,11 @@ if (themeToggle) {
   });
 }
 
-/* ---------- Sesión ---------- */
 function authMode(m,msg){const f=m==='form';$('#authForm').hidden=!f;$('#authBusy').hidden=f;if(f){const e=$('#authErr');e.textContent=msg||'';e.hidden=!msg}else $('#authBusy').textContent=msg||'Verificando sesión…'}
-function showAuth(msg){stopBots();shown=false;$('#app').hidden=true;$('#auth').hidden=false;authMode('form',msg||'');$('#aU').focus()}
-function wipe(){productos=[];movs=[];seen.clear();first=true;['#tb','#feed','#teamB'].forEach(s=>{const e=$(s);e.innerHTML='';e._h=null});['kTot','kMov','kLow','kRat'].forEach(i=>$('#'+i).textContent='–');sessionStorage.removeItem(DRAFT)}
-function logout(){token=null;claims=null;sessionStorage.removeItem(KEY);wipe();showAuth('')}
-function expire(){token=null;claims=null;sessionStorage.removeItem(KEY);wipe();$('#mov').open&&$('#mov').close();showAuth('Tu sesión expiró. Inicia sesión de nuevo para continuar.')}
+function showAuth(msg){stopBots();shown=false;$('#app').hidden=true;$('#auth').hidden=false;authMode('form',msg||'');const savedUser=localStorage.getItem(USER_KEY);if(savedUser&&!$('#aU').value)$('#aU').value=savedUser;$('#aU').focus()}
+function wipe(){productos=[];movs=[];seen.clear();first=true;['#tb','#feed','#teamB'].forEach(s=>{const e=$(s);e.innerHTML='';e._h=null});['kTot','kMov','kLow','kRat'].forEach(i=>$('#'+i).textContent='–');localStorage.removeItem(DRAFT)}
+function logout(){token=null;claims=null;localStorage.removeItem(KEY);wipe();showAuth('')}
+function expire(){token=null;claims=null;localStorage.removeItem(KEY);wipe();$('#mov').open&&$('#mov').close();showAuth('Tu sesión expiró. Inicia sesión de nuevo para continuar.')}
 function applyRole(){const a=isAdmin(),n=who();$('#uName').textContent=n;$('#uRole').textContent=a?'Administrador':'Trabajador';$('#uShort').textContent=n.split(' ')[0];$('#uBtn').setAttribute('aria-label','Cuenta de '+n);$('#mBot').hidden=!a;$('#team').hidden=!a;$('#duo').classList.toggle('solo',!a);$('#feedT').textContent=a?'Movimientos en tiempo real':'Tus movimientos de hoy';$('#rowR').hidden=!a;$('#whoW').hidden=a;$('#whoW').textContent='Se registrará a nombre de '+n+'.';if(a)loadUsers()}
 function showApp(){shown=true;$('#auth').hidden=true;$('#app').hidden=false;applyRole()}
 async function loadUsers(){try{const r=await fetch(API.usr,{headers:{Authorization:'Bearer '+token}});if(!r.ok)return;const l=await r.json();$('#dlU').innerHTML=l.filter(u=>u.activo!==false).map(u=>`<option value="${esc(u.nombreCompleto)}"></option>`).join('')}catch(_){}}
@@ -407,11 +392,10 @@ $('#authForm').addEventListener('submit',async e=>{e.preventDefault();const u=$(
   authMode('form','');const t=setTimeout(()=>{b.setAttribute('aria-busy','true');b.textContent='Iniciando sesión…'},100);
   try{const r=await fetch(API.login,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});
     if(!r.ok){authMode('form','No pudimos iniciar sesión con esos datos. Revisa usuario y contraseña e inténtalo de nuevo.');return}
-    const d=await r.json();token=d.token;sessionStorage.setItem(KEY,token);claims=Object.assign({},jwt(token)||{},{rol:d.rol,nombre:d.nombre,sub:d.username});$('#aP').value='';authMode('busy','Cargando panel…');load()
+    const d=await r.json();token=d.token;localStorage.setItem(KEY,token);localStorage.setItem(USER_KEY,u);claims=Object.assign({},jwt(token)||{},{rol:d.rol,nombre:d.nombre,sub:d.username});$('#aP').value='';authMode('busy','Cargando panel…');load()
   }catch(_){authMode('form','No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.')}
   finally{clearTimeout(t);b.removeAttribute('aria-busy');b.textContent='Iniciar sesión'}});
 
-/* ---------- Datos (refresco cada 2 s) ---------- */
 function setConn(ok){$('#pill').className='pill '+(ok?'on':'off');$('#pillT').textContent=ok?'Sincronizado · '+hora(Date.now()):'Sin conexión · reintentando';if(online!==ok){if(online!==null)speak(ok?'Conexión restablecida.':'Se perdió la conexión con el servidor. Reintentando.');online=ok}}
 async function load(){if(inflight||!token)return;inflight=true;
   try{const h={Authorization:'Bearer '+token};
@@ -424,7 +408,6 @@ async function load(){if(inflight||!token)return;inflight=true;
   }catch(_){if(shown)setConn(false);else authMode('busy','No pudimos conectar con el servidor. Reintentando…')}
   finally{inflight=false}}
 
-/* ---------- Render ---------- */
 function render(){const hoy=movs.filter(m=>esHoy(m.fechaHora)).sort((a,b)=>(fecha(b.fechaHora)||0)-(fecha(a.fechaHora)||0));kpis(hoy);table();activity(hoy)}
 function kpis(hoy){const low=productos.filter(p=>stock(p)!=='ok'),out=productos.filter(p=>stock(p)==='out');
   $('#kTot').textContent=fmt(productos.length);$('#kMov').textContent=fmt(hoy.length);
@@ -449,7 +432,6 @@ function activity(hoy){$('#feedN').textContent=hoy.length+(hoy.length===1?' even
   const rows=[...by.values()].sort((a,b)=>b.t-a.t);$('#teamN').textContent=rows.length+(rows.length===1?' activo':' activos');
   put($('#teamB'),rows.length?rows.map(e=>`<tr><td>${esc(e.u)}</td><td class="n">${e.t}</td><td class="n">${e.i}</td><td class="n">${e.s}</td><td>${hora(e.l.fechaHora)}</td></tr>`).join(''):`<tr class="empty"><td colspan="5"><h3>Sin actividad del equipo hoy</h3><p>Los movimientos del día aparecerán agrupados por trabajador.</p><button class="btn" type="button" data-act="new">Registrar movimiento</button></td></tr>`)}
 
-/* ---------- Filtros ---------- */
 function syncChips(){$$('#chips .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===cat));$('#chipLow').setAttribute('aria-pressed',lowOnly)}
 function clearFilters(){cat='TODOS';lowOnly=false;q='';$('#q').value='';syncChips();table()}
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){cat=b.dataset.c;syncChips();table()}});
@@ -463,7 +445,6 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act],[data
   else if(a.dataset.act==='new')openForm(null,a);
   else if(a.dataset.act==='low'){lowOnly=true;syncChips();table();$('#inv').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});
 
-/* ---------- Menú de cuenta ---------- */
 const M=$('#menu'),U=$('#uBtn');
 function menu(open,focus){M.hidden=!open;U.setAttribute('aria-expanded',open);if(open)M.querySelector('[role=menuitem]:not([hidden])').focus();else if(focus)U.focus()}
 U.addEventListener('click',()=>menu(M.hidden,true));
@@ -474,7 +455,6 @@ document.addEventListener('click',e=>{if(!M.hidden&&!e.target.closest('.acct'))m
 $('#mOut').addEventListener('click',()=>{menu(false);logout()});
 $('#mBot').addEventListener('click',()=>{menu(false,true);botT?stopBots():startBots()});
 
-/* ---------- Simulador de bots (solo ADMIN: el backend permite indicar responsable) ---------- */
 function setBotUI(on){$('#mBotT').textContent=on?'Detener simulación':'Simular bots';$('#botTag').hidden=!on}
 function startBots(){botT=setInterval(botTx,2500);setBotUI(true);botTx()}
 function stopBots(){if(botT){clearInterval(botT);botT=null}setBotUI(false)}
@@ -487,7 +467,6 @@ async function botTx(){if(!productos.length||!token)return;
   try{const r=await fetch(API.mov,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({productoId:p.id,tipo:t,cantidad:c,usuarioResponsable:R(BOTS),motivo:motivo+' (Bot Simulado)',clienteUuid:uuid4()})});
     if(r.status===401)expire();else if(r.ok)load()}catch(_){}}
 
-/* ---------- Slide-over: registrar movimiento ---------- */
 const dlg=$('#mov'),F={p:$('#fP'),q:$('#fQ'),r:$('#fR'),m:$('#fM')},E={p:$('#eP'),q:$('#eQ'),r:$('#eR'),m:$('#eM')};
 const rules={
   p:()=>F.p.value?'':'Elige el insumo del movimiento.',
@@ -497,7 +476,7 @@ const rules={
   m:()=>{const v=F.m.value.trim();return !v||v.length>=3?'':'Escribe al menos 3 caracteres o deja el campo vacío.'}};
 function check(k){const msg=F[k].closest('[hidden]')?'':rules[k]();E[k].hidden=!msg;E[k].textContent=msg;if(msg){F[k].setAttribute('aria-invalid','true');F[k].setAttribute('aria-describedby',E[k].id)}else{F[k].removeAttribute('aria-invalid');F[k].removeAttribute('aria-describedby')}return !msg}
 function clr(k){E[k].hidden=true;F[k].removeAttribute('aria-invalid')}
-function save(){sessionStorage.setItem(DRAFT,JSON.stringify({p:F.p.value,t:tipo,q:F.q.value,r:F.r.value,m:F.m.value}))}
+function save(){localStorage.setItem(DRAFT,JSON.stringify({p:F.p.value,t:tipo,q:F.q.value,r:F.r.value,m:F.m.value}))}
 function hint(){const p=prod(F.p.value),n=parseInt(F.q.value,10);let h=p?`Disponible: ${fmt(p.cantidadDisponible)} ${p.unidadMedida||''}`:'';if(p&&n>0){const r=(p.cantidadDisponible??0)+(tipo==='INGRESO'?n:-n);if(r>=0)h+=` · Quedarán ${fmt(r)}`}$('#hQ').textContent=h}
 function lbl(){$('#movS').textContent=tipo==='INGRESO'?'Registrar entrada':'Registrar salida'}
 function setTipo(t){tipo=t;$$('#seg [role=radio]').forEach(b=>{const on=b.dataset.t===t;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1});$('#hT').textContent=t==='INGRESO'?'Suma unidades al stock disponible.':'Descuenta unidades del stock disponible.';lbl();hint();save();if(touched.q)check('q')}
@@ -507,13 +486,13 @@ Object.keys(F).forEach(k=>{F[k].addEventListener('focus',()=>clr(k));F[k].addEve
 function openForm(sku,from){trigger=from||document.activeElement;if(!productos.length){toast('El catálogo aún no está disponible. Inténtalo de nuevo en unos segundos.');return}
   const list=sorted(productos),d=rd(DRAFT)||{};touched={};
   F.p.innerHTML=list.map(p=>`<option value="${esc(p.id)}">${esc(p.id)} · ${esc(p.nombre)} (${fmt(p.cantidadDisponible)} ${esc(p.unidadMedida||'')})</option>`).join('');
-  F.p.value=[sku,d.p,sessionStorage.getItem(LAST)].find(v=>v&&prod(v))||list[0].id;
+  F.p.value=[sku,d.p,localStorage.getItem(LAST)].find(v=>v&&prod(v))||list[0].id;
   F.q.value=d.q||'';F.r.value=d.r||'';F.m.value=d.m||'';
   $('#dNote').hidden=!(d.q||d.r||d.m);$('#movErr').hidden=true;Object.keys(F).forEach(clr);
-  cuid=cuid||uuid4();setTipo(d.t||sessionStorage.getItem(LAST+'_t')||'SALIDA');
+  cuid=cuid||uuid4();setTipo(d.t||localStorage.getItem(LAST+'_t')||'SALIDA');
   dlg.showModal();(sku?F.q:F.p).focus()}
 $('#newBtn').addEventListener('click',e=>openForm(null,e.currentTarget));
-$('#dDrop').addEventListener('click',()=>{sessionStorage.removeItem(DRAFT);F.q.value=F.r.value=F.m.value='';$('#dNote').hidden=true;hint();F.q.focus()});
+$('#dDrop').addEventListener('click',()=>{localStorage.removeItem(DRAFT);F.q.value=F.r.value=F.m.value='';$('#dNote').hidden=true;hint();F.q.focus()});
 const closeForm=()=>dlg.close();
 $('#movX').addEventListener('click',closeForm);$('#movC').addEventListener('click',closeForm);
 dlg.addEventListener('click',e=>{if(e.target===dlg)closeForm()});
@@ -530,13 +509,12 @@ $('#movF').addEventListener('submit',async e=>{e.preventDefault();if(sending)ret
   try{const r=await fetch(API.mov,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(body)});
     if(r.status===401){expire();return}
     if(!r.ok){const j=await r.json().catch(()=>({}));showErr(r.status,j.message||'');return}
-    sessionStorage.setItem(LAST,body.productoId);sessionStorage.setItem(LAST+'_t',body.tipo);sessionStorage.removeItem(DRAFT);cuid=null;
+    localStorage.setItem(LAST,body.productoId);localStorage.setItem(LAST+'_t',body.tipo);localStorage.removeItem(DRAFT);cuid=null;
     const p=prod(body.productoId),s=body.tipo==='INGRESO'?'+':'−';dlg.close();toast(`${body.tipo==='INGRESO'?'Entrada':'Salida'} registrada: ${s}${fmt(body.cantidad)} ${p?p.nombre:''}`);load()
   }catch(_){showErr(0,'')}
   finally{clearTimeout(t);sending=false;b.removeAttribute('aria-busy');lbl()}});
 
-/* ---------- Arranque ---------- */
-if(validJwt(token)){claims=jwt(token);authMode('busy','');load()}else{token=null;sessionStorage.removeItem(KEY);showAuth('')}
+if(validJwt(token)){claims=jwt(token);authMode('busy','');load()}else{token=null;localStorage.removeItem(KEY);showAuth('')}
 setInterval(load,POLL);
 })();
 </script>
